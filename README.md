@@ -333,25 +333,4 @@ gem "explain quantum computing" | grep -i "quantum"
 - Problem solving
 - Learning assistance
 
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## 📄 License
-
-This project is open source. Please check individual model licenses for commercial use.
-
-## 🆘 Support
-
-For issues and questions:
-1. Check the troubleshooting section
-2. Review the output files for error details
-3. Ensure all dependencies are installed
-4. Verify API keys and Ollama setup
-
----
 
