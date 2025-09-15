@@ -23,6 +23,7 @@ show_usage() {
     echo "🎯 Features:"
     echo "  - Uses OpenAI GPT-4o model"
     echo "  - Smart command detection (can execute shell commands)"
+    echo "  - Supports file operations, system commands, and development tools"
     echo "  - Automatic embedding generation"
     echo "  - Conversation history storage"
     echo ""
@@ -30,6 +31,13 @@ show_usage() {
     echo "  $0 'hello world'"
     echo "  $0 'explain quantum computing'"
     echo "  $0 'zip my files'  # Will detect and offer to run zip command"
+    echo "  $0 'compress to tar'  # Will detect and offer to run tar command"
+    echo "  $0 'copy file.txt to backup/'  # Will detect and offer to run cp command"
+    echo "  $0 'find all .txt files'  # Will detect and offer to run find command"
+    echo "  $0 'create a new directory'  # Will detect and offer to run mkdir command"
+    echo "  $0 'show system information'  # Will detect and offer to run uname command"
+    echo "  $0 'check disk usage'  # Will detect and offer to run df command"
+    echo "  $0 'list running processes'  # Will detect and offer to run ps command"
     echo ""
     echo "📁 Output Files:"
     echo "  Text files:     ./outputs/openai_response_TIMESTAMP.txt"
@@ -57,7 +65,7 @@ REQUEST=$(jq -n \
     messages: [
       {
         role: "system",
-        content: "You are a helpful assistant. If the user asks to compress or zip files or folders, include a valid shell command in your response. Otherwise, respond normally."
+        content: "You are a helpful assistant. If the user asks to perform file operations, system administration, network operations, process management, or any shell commands, include a valid shell command in your response. Otherwise, respond normally."
       },
       { role: "user", content: $prompt }
     ]
@@ -76,7 +84,7 @@ echo -e "🤖: $ANSWER"
 
 
 # Try to extract a shell command from the response
-COMMAND=$(echo "$ANSWER" | grep -Eo '^zip .*' || echo "")
+COMMAND=$(echo "$ANSWER" | grep -Eo '^(zip|tar|gzip|unzip|cp|mv|rm|mkdir|rmdir|ls|pwd|cd|find|grep|sort|head|tail|cat|echo|touch|chmod|chown|ln|du|df|ps|kill|top|htop|curl|wget|ping|ssh|scp|git|npm|pip|docker|make|sed|awk|cut|paste|tr|who|whoami|id|groups|su|sudo|passwd|uname|hostname|date|cal|uptime|free|iostat|netstat|ss|lsof|mount|umount|fdisk|parted|dd|rsync|sftp|telnet|nc|nmap|traceroute|dig|nslookup|systemctl|service|journalctl|dmesg|lspci|lsusb|lsblk|mkfs|fsck|chroot|crontab|at|sleep|wait|nohup|screen|tmux|less|more|vim|nano|emacs|diff|patch|gunzip|bzip2|xz|7z|unrar|zipinfo|file|which|whereis|locate|updatedb|man|info|help|alias|export|env|set|unset|history|jobs|fg|bg|disown|timeout|watch|seq|yes|factor|bc|dc|expr|test|read|printf|tac|rev|join|comm|cmp|uniq|wc|fold|fmt|pr|column|expand|unexpand|nl|od|hexdump|xxd|base64|md5sum|sha1sum|sha256sum|csum|cksum|sum|split|csplit|shuf|uuidgen|mktemp|tempfile|dirname|basename|realpath|readlink|stat|type|hash|command|builtin|ulimit|umask|pushd|popd|dirs|tree|exa|bat|fd|ripgrep|ag|pt|ack|rg|fzf|skim|peco|percol|selecta|fzy|pick|choose|fselect|mlocate|plocate|egrep|fgrep) .*' || echo "")
 
 if [[ -n "$COMMAND" ]]; then
   echo

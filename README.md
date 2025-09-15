@@ -46,7 +46,7 @@ neuronshell/
 
 ### `ai-cli.sh` - OpenAI GPT-4o Interface
 - **Purpose**: Interact with OpenAI's GPT-4o model
-- **Features**: Smart command detection, automatic embeddings, conversation storage
+- **Features**: Smart command detection, comprehensive file operations, automatic embeddings, conversation storage
 - **Requirements**: `OPENAI_API_KEY` environment variable
 - **Usage**: `ai "your prompt"` or `./ai-cli.sh "your prompt"`
 
@@ -86,6 +86,34 @@ llama --help       # Show help for Ollama CLI
 gpt -h             # Show help for Ollama CLI
 ```
 
+#### General Ollama Command
+The `ollama` command provides full features including embeddings and command detection:
+
+```bash
+ollama "your question here"                    # Use default model with full features
+ollama gemma "your question here"              # Use gemma model with full features
+ollama llama "your question here"               # Use llama model with full features
+ollama gpt "your question here"                # Use gpt model with full features
+ollama gemma --no-embeddings "your question here" # Use gemma model without embeddings
+
+# Ollama Management Commands (pass-through to actual ollama)
+ollama list                                     # Show available models
+ollama serve                                    # Start Ollama server
+ollama pull llama3.2:latest                     # Download a model
+ollama ps                                       # Show running models
+
+# Help
+ollama -h          # Show help for Ollama CLI
+ollama --help      # Show help for Ollama CLI
+```
+
+**Features:**
+- Uses local Ollama models (gemma, llama, gpt)
+- Smart command detection (can execute shell commands)
+- Comprehensive file operations and system commands support
+- Optional embedding generation
+- Conversation history storage
+
 #### Full Script Commands
 ```bash
 ./ollama-cli.sh [MODEL] [--no-embeddings] <prompt>
@@ -124,6 +152,8 @@ ai -h              # Show help for OpenAI CLI
 **Features:**
 - Uses GPT-4o model
 - Smart command detection (can execute shell commands)
+- Comprehensive file operations support (zip, tar, cp, mv, rm, mkdir, find, grep, etc.)
+- System commands support (ps, kill, curl, wget, git, docker, etc.)
 - Automatic embedding generation
 - Conversation history storage
 
@@ -196,11 +226,17 @@ export GEM_API_KEY="your-gemini-api-key"
 ### Aliases Setup
 The following aliases are automatically configured:
 ```bash
+# Local AI Models (Ollama) - Fast commands without embeddings
 alias gem='cd /Users/admin/neuronshell && ./ollama-cli.sh gem --no-embeddings'
 alias llama='cd /Users/admin/neuronshell && ./ollama-cli.sh llama --no-embeddings'
 alias gpt='cd /Users/admin/neuronshell && ./ollama-cli.sh gpt --no-embeddings'
+
+# General AI Commands - With embeddings and full features
+alias ollama='cd /Users/admin/neuronshell && ./ollama-cli.sh'
 alias ai='cd /Users/admin/neuronshell && ./ai-cli.sh'
 alias gemini='cd /Users/admin/neuronshell && ./gem-cli.sh'
+
+# Utility Commands
 alias restart-ollama='cd /Users/admin/neuronshell && ./restart-ollama.sh'
 ```
 
@@ -229,7 +265,7 @@ ollama list
 | **Privacy** | Complete | Cloud | Cloud |
 | **Offline** | Yes | No | No |
 | **Embeddings** | Optional | Yes | Yes |
-| **Command Execution** | No | Yes | No |
+| **Command Execution** | Yes (Comprehensive) | Yes (Comprehensive) | No |
 
 ## 🧹 Project Cleanup
 
@@ -310,6 +346,61 @@ echo "AI says: $result"
 # Pipe output
 gem "explain quantum computing" | grep -i "quantum"
 ```
+
+## 🛠️ Comprehensive Command Support
+
+Both `ai-cli.sh` and `ollama-cli.sh` now support smart detection and execution of a wide range of shell commands:
+
+### File Operations
+- **Archive**: `zip`, `tar`, `gzip`, `unzip`
+- **File Management**: `cp`, `mv`, `rm`, `mkdir`, `rmdir`, `touch`, `ln`
+- **File Viewing**: `cat`, `head`, `tail`, `echo`
+- **Permissions**: `chmod`, `chown`
+- **Disk Usage**: `du`, `df`
+
+### System Commands
+- **Directory Navigation**: `ls`, `pwd`, `cd`
+- **File Search**: `find`, `grep`
+- **Text Processing**: `sort`, `sed`, `awk`, `cut`, `paste`, `tr`
+- **Process Management**: `ps`, `kill`, `top`, `htop`
+
+### Network & Development
+- **Network**: `curl`, `wget`, `ping`, `ssh`, `scp`
+- **Version Control**: `git`
+- **Package Management**: `npm`, `pip`
+- **Containers**: `docker`
+- **Build Tools**: `make`
+
+### Usage Examples
+```bash
+# OpenAI GPT-4o (Cloud)
+ai "copy my file.txt to backup/"           # Detects: cp file.txt backup/
+ai "find all .txt files"                   # Detects: find . -name "*.txt"
+ai "create a new directory called projects" # Detects: mkdir projects
+ai "compress this folder to archive.tar.gz" # Detects: tar -czf archive.tar.gz folder/
+ai "show me running processes"             # Detects: ps aux
+ai "download a file from example.com"      # Detects: curl -O example.com/file
+ai "git commit my changes"                 # Detects: git commit -m "message"
+
+# Local Ollama Models (Privacy-focused)
+ollama "copy my file.txt to backup/"       # Detects: cp file.txt backup/
+ollama gemma "find all .txt files"         # Detects: find . -name "*.txt"
+ollama llama "create a new directory called projects" # Detects: mkdir projects
+ollama gpt "compress this folder to archive.tar.gz" # Detects: tar -czf archive.tar.gz folder/
+ollama "show me running processes"          # Detects: ps aux
+ollama "download a file from example.com"  # Detects: curl -O example.com/file
+ollama "git commit my changes"             # Detects: git commit -m "message"
+
+# Fast Ollama Commands (No embeddings)
+gem "copy my file.txt to backup/"          # Detects: cp file.txt backup/
+llama "find all .txt files"                # Detects: find . -name "*.txt"
+gpt "create a new directory called projects" # Detects: mkdir projects
+```
+
+**Safety Features:**
+- All commands require user confirmation before execution
+- Interactive prompt: "⚡ Detected shell command: [command]. Run it? (y/n):"
+- No automatic execution without explicit user approval
 
 ## 📈 Use Cases
 

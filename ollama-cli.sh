@@ -41,6 +41,7 @@ show_usage() {
     echo "========================================"
     echo ""
     echo "Usage: $0 [MODEL] [OPTIONS] <prompt>"
+    echo "       $0 <ollama-command> [args...]  # Run actual ollama commands"
     echo ""
     echo "📋 Model Shortcuts:"
     # Show dynamic model shortcuts
@@ -66,6 +67,13 @@ show_usage() {
         echo "  gpt     - Use gpt model (not found)"
     fi
     echo ""
+    echo "🎯 Features:"
+    echo "  - Multiple local AI models (gemma, llama, gpt)"
+    echo "  - Smart command detection (can execute shell commands)"
+    echo "  - Comprehensive file operations and system commands support"
+    echo "  - Optional embedding generation"
+    echo "  - Conversation history storage"
+    echo ""
     echo "⚙️  Options:"
     echo "  --no-embeddings  - Skip embedding generation (faster)"
     echo "  -h, --help       - Show this help message"
@@ -81,6 +89,24 @@ show_usage() {
     echo "  $0 llama --no-embeddings 'question' # Skip embeddings for speed"
     echo "  $0 gpt 'complex analysis'           # Use gpt-oss:20b (powerful)"
     echo "  $0 gemma3:270m 'full model name'    # Use full model name"
+    echo ""
+    echo "🛠️  Command Detection Examples:"
+    echo "  $0 'zip my files'                   # Will detect and offer to run zip command"
+    echo "  $0 'copy file.txt to backup/'       # Will detect and offer to run cp command"
+    echo "  $0 'show system information'        # Will detect and offer to run uname command"
+    echo "  $0 'list running processes'          # Will detect and offer to run ps command"
+    echo ""
+    echo "🎯 Model Selection Examples:"
+    echo "  $0 gemma 'hello world'              # Use gemma model"
+    echo "  $0 llama 'hello world'              # Use llama model"
+    echo "  $0 gpt 'hello world'                # Use gpt model"
+    echo "  $0 gemma3:270m 'hello world'        # Use specific model version"
+    echo ""
+    echo "🔧 Ollama Commands:"
+    echo "  $0 list                             # Show available models"
+    echo "  $0 serve                            # Start Ollama server"
+    echo "  $0 pull llama3.2:latest             # Download a model"
+    echo "  $0 ps                               # Show running models"
     echo ""
     echo "🎯 Available Models:"
     if [[ ${#AVAILABLE_MODELS[@]} -eq 0 ]]; then
@@ -125,6 +151,13 @@ if [[ $# -eq 0 ]] || [[ "$1" == "-h" ]] || [[ "$1" == "--help" ]]; then
     exit 0
 fi
 
+# Check if user wants to run actual ollama commands
+if [[ "$1" == "list" ]] || [[ "$1" == "serve" ]] || [[ "$1" == "pull" ]] || [[ "$1" == "push" ]] || [[ "$1" == "rm" ]] || [[ "$1" == "run" ]] || [[ "$1" == "show" ]] || [[ "$1" == "ps" ]]; then
+    # Pass through to actual ollama command
+    ollama "$@"
+    exit $?
+fi
+
 # Check for model shortcuts and flags
 MODEL="$DEFAULT_MODEL"
 GENERATE_EMBEDDINGS=true
@@ -133,7 +166,7 @@ PROMPT_ARGS=("$@")
 # Handle model shortcuts and flags
 if [[ $# -gt 1 ]]; then
     case "$1" in
-        "gem")
+        "gem"|"gemma")
             # Find gemma model dynamically
             GEM_MODEL=$(find_model "gemma")
             if [[ -n "$GEM_MODEL" ]]; then
@@ -201,11 +234,14 @@ echo ""
 
 # Get response from Ollama
 echo "🔄 Generating response..."
+# Construct enhanced prompt with system message
+ENHANCED_PROMPT="You are a helpful assistant. If the user asks to perform file operations, system administration, network operations, process management, or any shell commands, include a valid shell command in your response. Otherwise, respond normally. User prompt: $PROMPT_CLEANED"
+
 RESPONSE=$(curl -s http://localhost:11434/api/generate \
   -H 'Content-Type: application/json' \
   -d "{
     \"model\": \"$MODEL\",
-    \"prompt\": \"$PROMPT_CLEANED\",
+    \"prompt\": \"$ENHANCED_PROMPT\",
     \"stream\": false
   }")
 
@@ -230,9 +266,24 @@ fi
 echo -e "🦙: $ANSWER"
 echo ""
 
+# Try to extract a shell command from the response
+COMMAND=$(echo "$ANSWER" | grep -Eo '^(zip|tar|gzip|unzip|cp|mv|rm|mkdir|rmdir|ls|pwd|cd|find|grep|sort|head|tail|cat|echo|touch|chmod|chown|ln|du|df|ps|kill|top|htop|curl|wget|ping|ssh|scp|git|npm|pip|docker|make|sed|awk|cut|paste|tr|who|whoami|id|groups|su|sudo|passwd|uname|hostname|date|cal|uptime|free|iostat|netstat|ss|lsof|mount|umount|fdisk|parted|dd|rsync|sftp|telnet|nc|nmap|traceroute|dig|nslookup|systemctl|service|journalctl|dmesg|lspci|lsusb|lsblk|mkfs|fsck|chroot|crontab|at|sleep|wait|nohup|screen|tmux|less|more|vim|nano|emacs|diff|patch|gunzip|bzip2|xz|7z|unrar|zipinfo|file|which|whereis|locate|updatedb|man|info|help|alias|export|env|set|unset|history|jobs|fg|bg|disown|timeout|watch|seq|yes|factor|bc|dc|expr|test|read|printf|tac|rev|join|comm|cmp|uniq|wc|fold|fmt|pr|column|expand|unexpand|nl|od|hexdump|xxd|base64|md5sum|sha1sum|sha256sum|csum|cksum|sum|split|csplit|shuf|uuidgen|mktemp|tempfile|dirname|basename|realpath|readlink|stat|type|hash|command|builtin|ulimit|umask|pushd|popd|dirs|tree|exa|bat|fd|ripgrep|ag|pt|ack|rg|fzf|skim|peco|percol|selecta|fzy|pick|choose|fselect|mlocate|plocate|egrep|fgrep) .*' || echo "")
+
+if [[ -n "$COMMAND" ]]; then
+  echo
+  read -rp "⚡ Detected shell command: [$COMMAND]. Run it? (y/n): " CONFIRM
+  if [[ "$CONFIRM" =~ ^[Yy]$ ]]; then
+    echo "🚀 Running: $COMMAND"
+    eval "$COMMAND"
+  else
+    echo "✅ Skipped command execution."
+  fi
+fi
+
+echo ""
+
 # Generate embeddings using local nomic-embed-text model (if enabled)
 if [[ "$GENERATE_EMBEDDINGS" == "true" ]]; then
-    echo "🔄 Generating embeddings..."
     
     # Get embedding for prompt
     PROMPT_EMBEDDING_RESPONSE=$(curl -s http://localhost:11434/api/embeddings \
@@ -256,14 +307,10 @@ if [[ "$GENERATE_EMBEDDINGS" == "true" ]]; then
     
     # Check if embeddings were generated successfully
     if [[ -z "$PROMPT_EMBEDDING" ]] || [[ -z "$ANSWER_EMBEDDING" ]]; then
-        echo "⚠️  Warning: Could not generate embeddings. Check if '$EMBED_MODEL' is available:"
-        echo "   ollama list"
-        echo "   Continuing without embeddings..."
         PROMPT_EMBEDDING="null"
         ANSWER_EMBEDDING="null"
     fi
 else
-    echo "⏭️  Skipping embeddings (--no-embeddings flag used)"
     PROMPT_EMBEDDING="null"
     ANSWER_EMBEDDING="null"
 fi
@@ -285,8 +332,6 @@ OUTPUT_FILE="${OUTPUT_DIR}/ollama_response_${TIMESTAMP}.txt"
     echo "Answer Embedding (Ollama - $EMBED_MODEL):"
     echo "$ANSWER_EMBEDDING"
 } > "$OUTPUT_FILE"
-
-echo "✅ Saved to $OUTPUT_FILE"
 
 # Save embeddings to FAISS-compatible JSON
 FAISS_OUTPUT_FILE="${OUTPUT_DIR}/ollama_response_${TIMESTAMP}_faiss.json"
@@ -314,23 +359,3 @@ jq -n --arg model "$MODEL" \
           }
         ]
       }' > "$FAISS_OUTPUT_FILE"
-
-echo "✅ Vector DB FAISS embedding data saved to $FAISS_OUTPUT_FILE"
-
-# Show model performance info
-echo ""
-echo "📊 Model Info:"
-case "$MODEL" in
-    "gemma3:270m")
-        echo "   Speed: ⚡ Fast (291 MB)"
-        echo "   Use case: Quick questions, simple tasks"
-        ;;
-    "gpt-oss:20b")
-        echo "   Speed: 🐌 Slower (13 GB)"
-        echo "   Use case: Complex analysis, detailed responses"
-        ;;
-    "llama3.2:latest")
-        echo "   Speed: ⚖️  Balanced (2.0 GB)"
-        echo "   Use case: General conversations, good all-around"
-        ;;
-esac
