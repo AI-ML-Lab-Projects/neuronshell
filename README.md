@@ -46,7 +46,8 @@ neuronshell/
 
 ### `ai-cli.sh` - OpenAI GPT-4o Interface
 - **Purpose**: Interact with OpenAI's GPT-4o model
-- **Features**: Smart command detection, comprehensive file operations, automatic embeddings, conversation storage
+- **Features**: Smart command detection, comprehensive file operations, advanced neural network code generation, automatic embeddings, conversation storage
+- **Advanced NN**: Neural Architecture Search (NAS), model optimization, specialized networks (GANs, VAEs, Transformers, GNNs), advanced training techniques
 - **Requirements**: `OPENAI_API_KEY` environment variable
 - **Usage**: `ai "your prompt"` or `./ai-cli.sh "your prompt"`
 
@@ -58,7 +59,8 @@ neuronshell/
 
 ### `ollama-cli.sh` - Local AI Models Interface
 - **Purpose**: Interact with local Ollama models (gemma3, llama3.2, gpt-oss)
-- **Features**: Multiple model support, optional embeddings, conversation storage
+- **Features**: Multiple model support, smart command detection, advanced neural network code generation, optional embeddings, conversation storage
+- **Advanced NN**: Neural Architecture Search (NAS), model optimization, specialized networks (GANs, VAEs, Transformers, GNNs), advanced training techniques
 - **Requirements**: Ollama app installed and running
 - **Usage**: `gem/llama/gpt "your prompt"` or `./ollama-cli.sh [model] [options] "prompt"`
 
@@ -266,6 +268,11 @@ ollama list
 | **Offline** | Yes | No | No |
 | **Embeddings** | Optional | Yes | Yes |
 | **Command Execution** | Yes (Comprehensive) | Yes (Comprehensive) | No |
+| **Advanced NN Code** | Yes (Full Suite) | Yes (Full Suite) | No |
+| **Neural Architecture Search** | Yes | Yes | No |
+| **Model Optimization** | Yes | Yes | No |
+| **Specialized Networks** | Yes (GANs, VAEs, Transformers, GNNs) | Yes (GANs, VAEs, Transformers, GNNs) | No |
+| **Advanced Training** | Yes (Transfer, Few-shot, Continual) | Yes (Transfer, Few-shot, Continual) | No |
 
 ## 🧹 Project Cleanup
 
@@ -367,9 +374,18 @@ Both `ai-cli.sh` and `ollama-cli.sh` now support smart detection and execution o
 ### Network & Development
 - **Network**: `curl`, `wget`, `ping`, `ssh`, `scp`
 - **Version Control**: `git`
-- **Package Management**: `npm`, `pip`
+- **Package Management**: `npm`, `pip`, `pip3`, `conda`
 - **Containers**: `docker`
 - **Build Tools**: `make`
+
+### Machine Learning & AI Tools
+- **Core Frameworks**: `python`, `python3`, `tensorflow`, `torch`, `pytorch`, `keras`, `sklearn`, `scikit-learn`
+- **Development Tools**: `jupyter`, `jupyterlab`, `tensorboard`, `mlflow`, `wandb`
+- **Model Formats**: `onnx`, `tflite`, `coreml`, `transformers`, `huggingface`
+- **Data Science**: `numpy`, `pandas`, `matplotlib`, `seaborn`, `plotly`, `opencv`, `cv2`, `pillow`, `PIL`, `scipy`, `scikit`
+- **Advanced ML**: `xgboost`, `lightgbm`, `catboost`, `fastai`, `pytorch-lightning`
+- **Optimization Tools**: `tensorrt`, `onnxruntime`, `openvino`, `ncnn`, `mace`, `neural-compressor`, `distiller`
+- **PyTorch Advanced**: `torch-pruning`, `torch-quantization`, `torch-fx`, `torch-script`, `torch-jit`, `torch-onnx`, `torch-tensorrt`, `torch-mobile`, `torch-distributed`, `torch-parallel`, `torch-ddp`, `torch-fsdp`, `torch-profiler`, `torch-benchmark`, `torch-compile`
 
 ### Usage Examples
 ```bash
@@ -395,6 +411,14 @@ ollama "git commit my changes"             # Detects: git commit -m "message"
 gem "copy my file.txt to backup/"          # Detects: cp file.txt backup/
 llama "find all .txt files"                # Detects: find . -name "*.txt"
 gpt "create a new directory called projects" # Detects: mkdir projects
+
+# Machine Learning & AI Commands
+ai "install tensorflow"                    # Detects: pip install tensorflow
+ai "run jupyter notebook"                  # Detects: jupyter notebook
+ai "start tensorboard"                      # Detects: tensorboard --logdir=logs
+ollama "install pytorch"                   # Detects: pip install torch
+ollama "convert model to onnx"             # Detects: python -m onnx.export
+ollama "optimize model with tensorrt"      # Detects: tensorrt-convert
 ```
 
 **Safety Features:**
@@ -402,17 +426,96 @@ gpt "create a new directory called projects" # Detects: mkdir projects
 - Interactive prompt: "⚡ Detected shell command: [command]. Run it? (y/n):"
 - No automatic execution without explicit user approval
 
+## 🧠 Advanced Neural Network Capabilities
+
+Both `ai-cli.sh` and `ollama-cli.sh` now provide comprehensive neural network development capabilities:
+
+### 🚀 Advanced Neural Network Features
+- **Neural Architecture Search (NAS)**: Evolutionary algorithms, AutoML, automated architecture discovery
+- **Model Optimization**: Quantization, pruning, knowledge distillation, compression
+- **Specialized Networks**: GANs, VAEs, Transformers, Graph Neural Networks, Attention mechanisms
+- **Advanced Training**: Transfer learning, few-shot learning, continual learning, meta-learning
+- **Analysis Tools**: Model interpretability, attention visualization, gradient analysis
+- **Deployment**: ONNX conversion, TensorRT optimization, mobile deployment
+
+### 🧬 Neural Network Examples
+
+#### Basic Neural Networks
+```bash
+# Cloud AI (OpenAI GPT-4o)
+ai "create a CNN for image classification"
+ai "build a transformer model for NLP"
+ai "implement a GAN for image generation"
+ai "create a neural network with PyTorch"
+ai "build a TensorFlow model for regression"
+ai "implement transfer learning with Keras"
+
+# Local AI (Ollama Models)
+ollama "create a CNN for image classification"
+ollama "build a transformer model for NLP"
+ollama "implement a GAN for image generation"
+ollama "create a neural network with PyTorch"
+ollama "build a TensorFlow model for regression"
+ollama "implement transfer learning with Keras"
+```
+
+#### Advanced Neural Networks
+```bash
+# Cloud AI (OpenAI GPT-4o)
+ai "implement neural architecture search (NAS)"
+ai "create a Vision Transformer (ViT) model"
+ai "build a Graph Neural Network (GNN)"
+ai "implement knowledge distillation"
+ai "create a diffusion model for image generation"
+ai "build a few-shot learning model"
+ai "implement continual learning"
+ai "create a VAE for anomaly detection"
+ai "build a BERT model from scratch"
+ai "implement model quantization"
+ai "create attention visualization tools"
+ai "build a meta-learning algorithm"
+
+# Local AI (Ollama Models)
+ollama "implement neural architecture search (NAS)"
+ollama "create a Vision Transformer (ViT) model"
+ollama "build a Graph Neural Network (GNN)"
+ollama "implement knowledge distillation"
+ollama "create a diffusion model for image generation"
+ollama "build a few-shot learning model"
+ollama "implement continual learning"
+ollama "create a VAE for anomaly detection"
+ollama "build a BERT model from scratch"
+ollama "implement model quantization"
+ollama "create attention visualization tools"
+ollama "build a meta-learning algorithm"
+```
+
+### 🔧 Supported ML Frameworks & Tools
+- **Core Frameworks**: TensorFlow, PyTorch, Keras, scikit-learn
+- **Advanced Tools**: TensorRT, ONNX Runtime, OpenVINO, NCNN, MACE
+- **Optimization**: Neural Compressor, Distiller, Torch Pruning, Torch Quantization
+- **Development**: Jupyter, TensorBoard, MLflow, Wandb, Hugging Face Transformers
+- **Deployment**: ONNX, TensorRT, Torch Mobile, CoreML, TensorFlow Lite
+
+### 💡 Generated Code Quality
+- **Complete Solutions**: Proper imports, data preprocessing, model architecture, training loops, evaluation metrics
+- **Production Ready**: Error handling, logging, visualization, deployment considerations
+- **Best Practices**: Modern ML techniques, optimization strategies, performance considerations
+- **Documentation**: Comprehensive comments and explanations
+
 ## 📈 Use Cases
 
 ### Development
 - Code generation and debugging
 - Documentation generation
 - Technical question answering
+- **AI/ML Development**: Neural network architecture design, model optimization, advanced training techniques
 
 ### Research
 - Literature analysis
 - Data interpretation
 - Hypothesis generation
+- **AI Research**: Neural Architecture Search, model interpretability, advanced ML algorithms
 
 ### Personal Assistant
 - Quick information lookup
@@ -423,5 +526,6 @@ gpt "create a new directory called projects" # Detects: mkdir projects
 - Concept explanation
 - Problem solving
 - Learning assistance
+- **AI Education**: Neural network tutorials, ML framework guidance, advanced AI concepts
 
 
