@@ -45,14 +45,14 @@ show_usage() {
     echo ""
     echo "📋 Model Shortcuts:"
     # Show dynamic model shortcuts
-    GEM_MODEL=$(find_model "gemma")
+    GEM_MODEL=$(find_model "gemini")
     LLAMA_MODEL=$(find_model "llama")
     GPT_MODEL=$(find_model "gpt")
     
     if [[ -n "$GEM_MODEL" ]]; then
         echo "  gem     - Use $GEM_MODEL (fast)"
     else
-        echo "  gem     - Use gemma model (not found)"
+        echo "  gem     - Use gemini-3-flash-preview (not found)"
     fi
     
     if [[ -n "$LLAMA_MODEL" ]]; then
@@ -68,7 +68,7 @@ show_usage() {
     fi
     echo ""
     echo "🎯 Features:"
-    echo "  - Multiple local AI models (gemma, llama, gpt)"
+    echo "  - Multiple local AI models (gemini, llama, gpt)"
     echo "  - Smart command detection (can execute shell commands)"
     echo "  - Comprehensive file operations and system commands support"
     echo "  - Advanced neural network and ML code generation"
@@ -91,10 +91,10 @@ show_usage() {
     echo ""
     echo "💡 Examples:"
     echo "  $0 'hello world'                    # Use default model (llama3.2:latest)"
-    echo "  $0 gem 'quick question'             # Use gemma3:270m (fast)"
+    echo "  $0 gem 'quick question'             # Use gemini-3-flash-preview (fast)"
     echo "  $0 llama --no-embeddings 'question' # Skip embeddings for speed"
     echo "  $0 gpt 'complex analysis'           # Use gpt-oss:20b (powerful)"
-    echo "  $0 gemma3:270m 'full model name'    # Use full model name"
+    echo "  $0 gemini-3-flash-preview:latest 'full model name'    # Use full model name"
     echo ""
     echo "🛠️  Command Detection Examples:"
     echo "  $0 'zip my files'                   # Will detect and offer to run zip command"
@@ -103,10 +103,10 @@ show_usage() {
     echo "  $0 'list running processes'          # Will detect and offer to run ps command"
     echo ""
     echo "🎯 Model Selection Examples:"
-    echo "  $0 gemma 'hello world'              # Use gemma model"
+    echo "  $0 gem 'hello world'                # Use gemini model"
     echo "  $0 llama 'hello world'              # Use llama model"
     echo "  $0 gpt 'hello world'                # Use gpt model"
-    echo "  $0 gemma3:270m 'hello world'        # Use specific model version"
+    echo "  $0 gemini-3-flash-preview:latest 'hello world'        # Use specific model version"
     echo ""
     echo "🔧 Ollama Commands:"
     echo "  $0 list                             # Show available models"
@@ -142,7 +142,7 @@ show_usage() {
     else
         for model in "${AVAILABLE_MODELS[@]}"; do
             case "$model" in
-                *"gemma"*)
+                *"gemini"*)
                     echo "  $model - ⚡ Fast, lightweight - Quick questions, simple tasks"
                     ;;
                 *"gpt"*)
@@ -194,13 +194,13 @@ PROMPT_ARGS=("$@")
 # Handle model shortcuts and flags
 if [[ $# -gt 1 ]]; then
     case "$1" in
-        "gem"|"gemma")
-            # Find gemma model dynamically
-            GEM_MODEL=$(find_model "gemma")
+        "gem"|"gemini")
+            # Find gemini model dynamically
+            GEM_MODEL=$(find_model "gemini")
             if [[ -n "$GEM_MODEL" ]]; then
                 MODEL="$GEM_MODEL"
             else
-                MODEL="gemma3:270m"  # fallback
+                MODEL="gemini-3-flash-preview:latest"  # fallback
             fi
             PROMPT_ARGS=("${@:2}")
             ;;
@@ -265,13 +265,19 @@ echo "🔄 Generating response..."
 # Construct enhanced prompt with system message
 ENHANCED_PROMPT="You are an advanced AI assistant with deep expertise in neural networks, machine learning, and AI model development. If the user asks to perform file operations, system administration, network operations, process management, or any shell commands, include a valid shell command in your response. For neural network and ML requests, provide comprehensive solutions including: Basic Neural Networks (CNNs, RNNs, LSTMs, GRUs, MLPs), Advanced Architectures (Transformers, BERT, GPT, Vision Transformers, ResNet, EfficientNet), Generative Models (GANs, VAEs, Diffusion Models, Autoencoders), Specialized Networks (Graph Neural Networks, Attention Mechanisms), Neural Architecture Search (Evolutionary algorithms, AutoML), Model Optimization (Quantization, pruning, knowledge distillation), Advanced Training (Transfer learning, few-shot learning, continual learning), Analysis Tools (Model interpretability, attention visualization), and Deployment (ONNX conversion, mobile deployment). Always include proper imports, data preprocessing, model architecture, training loops, evaluation metrics, and visualization code. User prompt: $PROMPT_CLEANED"
 
+# Use jq to properly escape JSON to handle special characters in prompts
+REQUEST=$(jq -n \
+  --arg model "$MODEL" \
+  --arg prompt "$ENHANCED_PROMPT" \
+  '{
+    model: $model,
+    prompt: $prompt,
+    stream: false
+  }')
+
 RESPONSE=$(curl -s http://localhost:11434/api/generate \
   -H 'Content-Type: application/json' \
-  -d "{
-    \"model\": \"$MODEL\",
-    \"prompt\": \"$ENHANCED_PROMPT\",
-    \"stream\": false
-  }")
+  -d "$REQUEST")
 
 # Check if Ollama is running
 if [[ $? -ne 0 ]] || [[ -z "$RESPONSE" ]]; then
@@ -302,6 +308,28 @@ if [[ -n "$COMMAND" ]]; then
   read -rp "⚡ Detected shell command: [$COMMAND]. Run it? (y/n): " CONFIRM
   if [[ "$CONFIRM" =~ ^[Yy]$ ]]; then
     echo "🚀 Running: $COMMAND"
+    # Check if command exists, provide helpful alternatives
+    CMD_NAME=$(echo "$COMMAND" | awk '{print $1}')
+    if ! command -v "$CMD_NAME" >/dev/null 2>&1; then
+      # Try to find alternatives
+      if [[ "$CMD_NAME" == "pip" ]]; then
+        if command -v pip3 >/dev/null 2>&1; then
+          echo "⚠️  'pip' not found. Using 'pip3' instead..."
+          COMMAND=$(echo "$COMMAND" | sed "s/^pip /pip3 /")
+        elif command -v python3 >/dev/null 2>&1; then
+          echo "⚠️  'pip' not found. Using 'python3 -m pip' instead..."
+          COMMAND=$(echo "$COMMAND" | sed "s/^pip /python3 -m pip /")
+        else
+          echo "❌ Error: 'pip' command not found and no alternatives available."
+          echo "   Install pip or use: python3 -m pip install <package>"
+          exit 1
+        fi
+      else
+        echo "❌ Error: Command '$CMD_NAME' not found."
+        echo "   Please install it or use the full path."
+        exit 1
+      fi
+    fi
     eval "$COMMAND"
   else
     echo "✅ Skipped command execution."
